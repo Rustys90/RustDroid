@@ -933,6 +933,8 @@ impl App {
             self.setup_phase = SetupPhase::Welcome;
             self.status = "Engine needed first - press Set up RustDroid, your game installs automatically after".into();
             self.log = vec![self.status.clone(), format!("Chosen game kept: {file}")];
+            self.setup_log = vec![format!("Game kept: {file}"),
+                "Press Set up RustDroid - it installs automatically after setup.".into()];
             return;
         }
         if crate::light_engine_ready().is_ok() && self.dry_run && !self.ready {
@@ -1425,6 +1427,11 @@ impl App {
             for l in plan.iter().take(take) {
                 push(&mut lines, 104, y, l.clone(), LineStyle::Body);
                 y += step;
+            }
+            if let Some(file) = &self.pending_install {
+                push(&mut lines, 104, 478,
+                    format!("Game kept: {file} - installs automatically after setup"),
+                    LineStyle::Accent);
             }
         } else {
             match self.tab {
