@@ -1,6 +1,6 @@
 {
-  "version": "0.7.19",
-  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.19/rustdroid_0.7.19_amd64.deb",
-  "sha256": "7af246608e34abcfc622f3a32f2746294e0b90f41ab7a78a7433efcd09c9c507",
-  "notes": "RustDroid 0.7.19 - small-things audit fixes: List apps, Dock Install, mute state, silent controls, keymap rows, screenshot naming, persisted choices. Includes ARM64/Preview and updater visibility fixes."
+  "version": "0.7.20",
+  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.20/rustdroid_0.7.20_amd64.deb",
+  "sha256": "6c7c26d4d21c2b9a3bf0aca5177ec12023037498fbf31b59be4532c94256dc1b",
+  "notes": "RustDroid 0.7.20 - Q19 Bifrost/Asgard detect/info: doctor WARN row, runtime bifrost info, pinned 2.8.2 + SHA-256 verify route, ~5 GB setup warning. Experimental, RAM/FPS unmeasured, Roblox blocked upstream, never bundled/default."
 }
