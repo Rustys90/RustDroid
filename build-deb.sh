@@ -50,6 +50,7 @@ install -m 0644 packaging/rustdroid.desktop "$STAGE/usr/share/applications/rustd
 install -m 0644 README.md "$STAGE/usr/share/doc/$NAME/README.md"
 install -m 0644 LICENSE "$STAGE/usr/share/doc/$NAME/copyright"
 install -m 0644 NOTICE "$STAGE/usr/share/doc/$NAME/NOTICE"
+install -m 0644 tools/fonts/FONT-LICENSES.txt "$STAGE/usr/share/doc/$NAME/FONT-LICENSES.txt"
 gzip -9cn CHANGELOG.md > "$STAGE/usr/share/doc/$NAME/changelog.gz"
 install -m 0644 examples/low-end.conf "$STAGE/usr/share/$NAME/examples/low-end.conf"
 install -m 0644 keymaps/fps-default.keymap "$STAGE/usr/share/$NAME/examples/fps-default.keymap"
