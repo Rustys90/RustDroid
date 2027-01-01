@@ -1656,8 +1656,9 @@ impl X {
                     break;
                 }
             }
-            // Status line sits on dark bottom strip.
-            if line.y >= 620 && !home { color = CREAM; }
+            // Status line sits on the light macOS window: dark text.
+            // (White here made outcomes invisible - Rusty updater bug.)
+            if line.y >= 620 && !home { color = INK; }
             if matches!(line.style, LineStyle::Heading) && text != "Library" {
                 self.text(x, line.y, &text.to_uppercase(), font, color, 936 - x);
             } else {
@@ -2098,8 +2099,17 @@ fn main() {
             }
             Some("settings") => { app.tab = Tab::Settings; app.refresh_doctor(); }
             Some("update") => { app.tab = Tab::Settings; app.refresh_doctor();
-                app.update_available = Some("0.7.14".into());
-                app.status = "Update 0.7.14 available - press Update now".into(); }
+                app.update_available = Some("0.7.19".into());
+                app.update_status = "Update 0.7.19 available - press Update now".into();
+                app.status = app.update_status.clone(); }
+            Some("update-error") => { app.tab = Tab::Settings; app.refresh_doctor();
+                app.update_failed = true;
+                app.update_status = "Update check failed: GitHub rate limit hit (HTTP 403) - wait, then Retry".into();
+                app.status = app.update_status.clone(); }
+            Some("update-current") => { app.tab = Tab::Settings; app.refresh_doctor();
+                app.update_status = format!("RustDroid {} is up to date",
+                    env!("CARGO_PKG_VERSION"));
+                app.status = app.update_status.clone(); }
             Some("settings-advanced") => {
                 app.tab = Tab::Settings; app.advanced = true; app.refresh_doctor();
             }
