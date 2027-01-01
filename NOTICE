@@ -1,8 +1,10 @@
 RustDroid notices
 
-Embedded glyph bitmaps (src/font_data.rs) were generated from Liberation
-Sans Regular/Bold (Helvetica-metric, SF-like; no Apple font bundled).
-Liberation fonts are licensed under the SIL Open Font License 1.1:
+Embedded glyph bitmaps (src/font_data.rs) were generated from the Comic
+History paper-cutout video fonts: Inter Tight (Copyright 2022 The Inter
+Project Authors), JetBrains Mono Bold (Copyright 2020 The JetBrains Mono
+Project Authors) and Kaushan Script (Copyright 2011 Pablo Impallari /
+Igino Marini). All are licensed under the SIL Open Font License 1.1:
 permission is granted to use, study, copy, merge, embed, modify and
 redistribute, provided the copyright and licence notices are retained and
 the fonts are not sold by themselves. Provided "as is" without warranty.
