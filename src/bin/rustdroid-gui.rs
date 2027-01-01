@@ -2086,6 +2086,12 @@ fn main() {
                 app.status = "Full screen ON - press F11 or Esc to leave".into();
             }
             Some("install") => { app.tab = Tab::Install; }
+            Some("install-gate") => { app.tab = Tab::Install; app.setup_open = true;
+                app.pending_install = Some("/home/user/Downloads/game.apk".into());
+                app.status = "Engine needed first - press Set up RustDroid, your game installs automatically after".into();
+                app.log = vec![app.status.clone()];
+                app.setup_log = vec!["Game kept: /home/user/Downloads/game.apk".into(),
+                    "Press Set up RustDroid - it installs automatically after setup.".into()]; }
             Some("keymap") => {
                 app.tab = Tab::Keymap;
                 app.load_keymap();
