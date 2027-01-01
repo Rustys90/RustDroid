@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=RustDroid
+Comment=Light Android gaming shell for Linux (droiduin/apklayer light engines, low-end optimised)
+Exec=rustdroid-gui
+Icon=rustdroid
+Terminal=false
+Categories=Games;
+Keywords=android;droiduin;apklayer;games;
