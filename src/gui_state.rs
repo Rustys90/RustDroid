@@ -109,7 +109,8 @@ pub struct App {
     pub preset_idx: usize,
     pub apk_path: String,
     pub package: String,
-    pub dry_run: bool,
+    pub dry_run: bool, // Preview only: USER choice, persisted, never auto-flipped
+    pub engine_present: bool,
     pub log: Vec<String>,
     pub keymap_path: String,
     pub bindings: Vec<Binding>,
@@ -151,6 +152,13 @@ pub struct App {
     pub auto_update: bool,
     pub update_available: Option<String>,
     pub update_manifest: Option<crate::update::Manifest>,
+    /// Persistent updater outcome shown inside Settings. The generic
+    /// status line sits behind the Dock, so update results must never
+    /// live only there (Rusty: checking flashed, then disappeared).
+    pub update_status: String,
+    pub update_failed: bool,
+    pub update_in_flight: bool,
+    pub update_applying: bool,
     pub pending_install: Option<String>,
     pub install_in_flight: bool,
 }
@@ -176,6 +184,22 @@ pub struct JobOutcome {
     pub update_checked: bool,
 }
 
+pub fn preview_choice_path() -> std::path::PathBuf {
+    crate::config_dir().join("preview.conf")
+}
+pub fn load_preview_choice() -> bool {
+    // Default OFF: Install really installs. Only an explicit saved
+    // user choice turns Preview on.
+    std::fs::read_to_string(preview_choice_path())
+        .map(|t| t.lines().any(|l| l.trim() == "preview=on"))
+        .unwrap_or(false)
+}
+pub fn save_preview_choice(on: bool) {
+    let path = preview_choice_path();
+    if let Some(dir) = path.parent() { let _ = std::fs::create_dir_all(dir); }
+    let _ = std::fs::write(&path, if on { "preview=on\n" } else { "preview=off\n" });
+}
+
 impl App {
     /// No filesystem access — for tests and first paint.
     pub fn blank() -> App {
@@ -184,7 +208,7 @@ impl App {
             instances: Vec::new(), selected_instance: None, selected_game: 0, instance_config: String::new(),
             new_name: "default".into(), preset_idx: 1,
             apk_path: String::new(), package: String::new(),
-            dry_run: true, log: Vec::new(),
+            dry_run: false, engine_present: false, log: Vec::new(),
             keymap_path: "keymaps/fps-default.keymap".into(),
             bindings: Vec::new(), selected_binding: None,
             focus: None, status: String::new(),
@@ -204,6 +228,8 @@ impl App {
             max_fps: false, api_idx: 0, refresh_hz: 60,
             vulkan_driver: "unknown".into(), fullscreen: false,
             auto_update: true, update_available: None, update_manifest: None,
+            update_status: "Updates: not checked yet".into(),
+            update_failed: false, update_in_flight: false, update_applying: false,
             pending_install: None, install_in_flight: false,
         }
     }
@@ -212,7 +238,7 @@ impl App {
         let mut app = App::blank();
         app.jobs_enabled = true;
         app.refresh_doctor();
-        app.dry_run = !app.ready; // dry-run default ON until doctor says READY
+        app.dry_run = load_preview_choice(); // user choice, default OFF (real install)
         app.refresh_instances();
         app.recent = load_recent_installs();
         app.refresh_icons();
@@ -335,13 +361,16 @@ impl App {
                     if out.update_checked {
                         self.update_manifest = out.update_manifest.clone();
                         self.update_available = out.update_manifest.as_ref().map(|m| m.version.clone());
+                        self.update_status = out.message.clone();
+                        self.update_failed = false;
+                        self.update_in_flight = false;
+                        self.update_applying = false;
                     }
                     if out.setup_done {
                         self.setup_phase = SetupPhase::Done;
                         self.setup_log = vec![out.message.clone()];
                         self.refresh_doctor();
                         if crate::light_engine_ready().is_ok() {
-                            self.dry_run = false;
                             if let Some(file) = self.pending_install.take() {
                                 self.apk_path = file;
                                 self.setup_open = false;
@@ -350,8 +379,6 @@ impl App {
                                 self.install_file();
                                 return true;
                             }
-                        } else {
-                            self.dry_run = !self.ready;
                         }
                     }
                     if out.preview {
@@ -388,6 +415,21 @@ impl App {
                 Err(e) => {
                     self.status = e.clone();
                     self.log = vec![e.clone()];
+                    if self.update_in_flight {
+                        // Plain, persistent, retryable: never let a
+                        // failed check vanish with the loading overlay.
+                        let what = if self.update_applying { "Update" } else { "Update check" };
+                        self.update_status = if e.to_lowercase().contains("cancel") {
+                            format!("{what} cancelled - press Retry update check")
+                        } else if e.to_lowercase().contains("rate limit") {
+                            format!("{what} failed: {e}")
+                        } else {
+                            format!("{what} failed: {e} Press Retry update check.")
+                        };
+                        self.update_failed = true;
+                        self.update_in_flight = false;
+                        self.update_applying = false;
+                    }
                     if self.install_in_flight {
                         // Install errors stay visible on Install tab.
                         self.tab = Tab::Install;
@@ -404,16 +446,24 @@ impl App {
     }
 
     fn check_updates(&mut self) {
-        if self.busy { return; }
-        if !self.jobs_enabled {
-            self.status = "Check for Updates ready - press it in the real app".into();
+        if self.busy {
+            self.update_status = "Working - wait for the loading bar, or Cancel".into();
             return;
         }
+        if !self.jobs_enabled {
+            self.status = "Check for Updates ready - press it in the real app".into();
+            self.update_status = self.status.clone();
+            return;
+        }
+        self.update_in_flight = true;
+        self.update_applying = false;
+        self.update_failed = false;
+        self.update_status = "Checking for updates...".into();
         let url = crate::update::load_config().url;
         self.start_job("Checking for updates", move |progress, cancel| {
             match crate::update::check(&url, progress, cancel)? {
                 Some(m) => Ok(JobOutcome {
-                    message: format!("Update {} available - press Update now (installs in place, no uninstall)", m.version),
+                    message: format!("Update {} available - press Update now", m.version),
                     update_manifest: Some(m), update_checked: true, ..Default::default() }),
                 None => Ok(JobOutcome {
                     message: format!("RustDroid {} is up to date", crate::update::CURRENT_VERSION),
@@ -422,15 +472,23 @@ impl App {
         });
     }
     fn apply_update(&mut self) {
-        if self.busy { return; }
+        if self.busy {
+            self.update_status = "Working - wait for the loading bar, or Cancel".into();
+            return;
+        }
         let Some(m) = self.update_manifest.clone() else {
             self.check_updates();
             return;
         };
         if !self.jobs_enabled {
             self.status = format!("Update {} ready - press Update now in the real app", m.version);
+            self.update_status = self.status.clone();
             return;
         }
+        self.update_in_flight = true;
+        self.update_applying = true;
+        self.update_failed = false;
+        self.update_status = format!("Downloading RustDroid {} update...", m.version);
         self.start_job("Updating RustDroid", move |progress, cancel| {
             crate::update::apply(&m, progress, cancel).map(|message| JobOutcome {
                 message, update_checked: true, ..Default::default() })
@@ -447,6 +505,7 @@ impl App {
     pub fn refresh_doctor(&mut self) {
         let host = detect_host();
         self.caps = crate::tune::HwCaps::from_host(&host);
+        self.engine_present = host.droiduin || host.apklayer;
         let (lines, ready) = doctor_lines(&host);
         self.doctor = lines;
         self.ready = ready;
@@ -562,8 +621,7 @@ impl App {
             Action::Focus(f) => self.focus = Some(f),
             Action::RefreshDoctor => {
                 self.refresh_doctor();
-                self.status = if self.ready { "doctor: READY".into() } else { "doctor: NOT READY (dry-run stays on)".into() };
-                if !self.ready { self.dry_run = true; }
+                self.status = if self.ready { "doctor: READY".into() } else { "doctor: NOT READY - Preview toggle stays your choice".into() };
             }
             Action::Preset(i) => self.preset_idx = i,
             Action::CreateInstance => self.create_instance(),
@@ -576,11 +634,16 @@ impl App {
                 }
             }
             Action::ToggleDryRun => {
-                if self.dry_run && !self.ready {
-                    self.status = "dry-run locked ON until doctor is READY".into();
+                // User control always: never locked, never auto-flipped.
+                self.dry_run = !self.dry_run;
+                save_preview_choice(self.dry_run);
+                self.status = if self.dry_run {
+                    "Preview only ON - Install shows the plan, installs nothing".into()
+                } else if self.engine_present {
+                    "Preview only OFF - Install really installs".into()
                 } else {
-                    self.dry_run = !self.dry_run;
-                }
+                    "Preview only OFF - no engine yet, Install asks Set up RustDroid first".into()
+                };
             }
             Action::Start => {
                 let name = self.selected_instance
@@ -937,9 +1000,6 @@ impl App {
                 "Press Set up RustDroid - it installs automatically after setup.".into()];
             return;
         }
-        if crate::light_engine_ready().is_ok() && self.dry_run && !self.ready {
-            self.dry_run = false; // engine present: real install, not preview
-        }
         let dry = self.dry_run;
         self.install_in_flight = true;
         self.log = vec![format!("Installing {file}...")];
@@ -1286,6 +1346,9 @@ impl App {
                     if self.dry_run { "Preview only: ON" } else { "Preview only: OFF" },
                     Action::ToggleDryRun);
                 prev.kind = Kind::Switch; prev.active = self.dry_run;
+                prev.sub = if self.dry_run { "plan only".into() }
+                    else if self.engine_present { "real install".into() }
+                    else { "setup first".into() };
                 w.push(prev);
                 for (i, path) in self.recent.iter().take(4).enumerate() {
                     let label = path.rsplit('/').next().unwrap_or(path);
@@ -1353,27 +1416,32 @@ impl App {
                 btn(&mut w, 700, 368, 128, 40,
                     if self.advanced { "Hide" } else { "More" },
                     Action::ToggleAdvanced, self.advanced);
-                // Auto-updater row (always visible in Settings).
-                btn(&mut w, 104, 540, 220, 38, "Check for Updates", Action::CheckUpdates, false);
-                let mut au = Widget::new(Rect { x: 336, y: 540, w: 220, h: 38 },
+                // Auto-updater row + persistent outcome line below it
+                // (always visible in Settings, above the Dock).
+                btn(&mut w, 104, 526, 220, 36,
+                    if self.update_failed { "Retry update check" }
+                    else if self.update_in_flight { "Checking..." }
+                    else { "Check for Updates" },
+                    Action::CheckUpdates, false);
+                let mut au = Widget::new(Rect { x: 336, y: 526, w: 220, h: 36 },
                     &format!("Auto-check: {}", if self.auto_update { "ON" } else { "OFF" }),
                     Action::ToggleAutoUpdate);
                 au.kind = Kind::Switch; au.active = self.auto_update;
                 w.push(au);
                 if let Some(v) = &self.update_available {
-                    let mut up = Widget::new(Rect { x: 568, y: 540, w: 260, h: 38 },
+                    let mut up = Widget::new(Rect { x: 568, y: 526, w: 260, h: 36 },
                         &format!("Update now to {v}"), Action::ApplyUpdate);
                     up.kind = Kind::Primary; up.primary = true; up.icon = "download";
                     w.push(up);
                 }
                 if self.advanced {
-                    btn(&mut w, 104, 440, 264, 40, "Download route", Action::OpenPlayStore, false);
-                    btn(&mut w, 384, 440, 264, 40, "Google limits", Action::ShowAndroidId, false);
-                    btn(&mut w, 664, 440, 264, 40, "ARM translator", Action::TranslatorInfo, false);
-                    btn(&mut w, 104, 492, 264, 40, "Undo speed", Action::TuneUndo, false);
-                    btn(&mut w, 384, 492, 264, 40, "FPS info", Action::RuntimeInfo, false);
+                    btn(&mut w, 104, 436, 264, 36, "Download route", Action::OpenPlayStore, false);
+                    btn(&mut w, 384, 436, 264, 36, "Google limits", Action::ShowAndroidId, false);
+                    btn(&mut w, 664, 436, 264, 36, "ARM translator", Action::TranslatorInfo, false);
+                    btn(&mut w, 104, 480, 264, 36, "Undo speed", Action::TuneUndo, false);
+                    btn(&mut w, 384, 480, 264, 36, "FPS info", Action::RuntimeInfo, false);
                     for (i, p) in PRESETS.iter().enumerate() {
-                        let mut seg = Widget::new(Rect { x: 664 + i as i32 * 68, y: 492, w: 62, h: 40 },
+                        let mut seg = Widget::new(Rect { x: 664 + i as i32 * 68, y: 480, w: 62, h: 36 },
                             p, Action::Preset(i));
                         seg.kind = Kind::Segment; seg.active = self.preset_idx == i;
                         w.push(seg);
@@ -1485,7 +1553,7 @@ impl App {
                     if !self.advanced {
                         push(&mut lines, 104, 448, "DOCTOR".into(), LineStyle::Small);
                         let detail: &[String] = if !self.log.is_empty() { &self.log } else { &self.doctor };
-                        for (i, l) in detail.iter().take(3).enumerate() {
+                        for (i, l) in detail.iter().take(2).enumerate() {
                             let style = if l.contains("[FAIL]") { LineStyle::Fail }
                                 else if l.contains("[PASS]") { LineStyle::Pass }
                                 else if l.contains("[WARN]") { LineStyle::Warn }
@@ -1493,6 +1561,13 @@ impl App {
                             push(&mut lines, 104, 472 + i as i32 * 21, l.clone(), style);
                         }
                     }
+                    // Persistent updater outcome: up to date / available /
+                    // plain error + Retry. Inside the panel (ends y=588),
+                    // never behind the Dock or in invisible status text.
+                    let style = if self.update_failed { LineStyle::Fail }
+                        else if self.update_available.is_some() { LineStyle::Pass }
+                        else { LineStyle::Small };
+                    push(&mut lines, 104, 580, self.update_status.clone(), style);
                 }
             }
         }
@@ -1515,16 +1590,21 @@ mod tests {
     }
 
     #[test]
-    fn tab_switching_and_dry_run_lock() {
-        let mut app = App::blank(); // ready=false, dry_run=true
+    fn tab_switching_and_preview_toggle_user_control() {
+        // Rusty bug: Preview toggle always ON, turning off auto-on.
+        // Now: default OFF, user flips freely even when not READY /
+        // no engine, and nothing auto-flips it back.
+        let mut app = App::blank(); // ready=false, no engine
+        assert!(!app.dry_run, "preview default OFF");
         click_label(&mut app, "Install");
         assert_eq!(app.tab, Tab::Install);
         click_label(&mut app, "Preview only");
-        assert!(app.dry_run, "dry-run must stay locked ON until doctor READY");
-        assert!(app.status.contains("locked"));
-        app.ready = true;
+        assert!(app.dry_run);
         click_label(&mut app, "Preview only");
-        assert!(!app.dry_run);
+        assert!(!app.dry_run, "turning OFF must stay OFF");
+        assert!(app.status.contains("no engine yet"), "{}", app.status);
+        app.apply(Action::RefreshDoctor);
+        assert!(!app.dry_run, "doctor refresh must not auto-flip preview");
     }
 
     #[test]
@@ -1796,6 +1876,52 @@ mod tests {
         let log = app.log.join("\n");
         assert!(log.contains("fallback if apklayer fails"), "{log}");
         assert!(app.status.contains("droiduin fallback"), "{}", app.status);
+    }
+
+    #[test]
+    fn update_outcomes_stay_visible_in_settings() {
+        // Rusty bug: checking flashed, then disappeared with no result.
+        // Every outcome must persist inside Settings (y < 588 panel,
+        // above Dock), with Retry after an error.
+        let mut app = App::blank();
+        app.tab = Tab::Settings;
+        let finish = |app: &mut App, result: Result<JobOutcome, String>| {
+            app.busy = true;
+            app.update_in_flight = true;
+            let (tx, rx) = std::sync::mpsc::channel();
+            app.job_rx = Some(rx);
+            tx.send(JobMsg::Done(result)).unwrap();
+            app.poll_job();
+        };
+        // Up to date.
+        finish(&mut app, Ok(JobOutcome {
+            message: format!("RustDroid {} is up to date", crate::update::CURRENT_VERSION),
+            update_checked: true, ..Default::default() }));
+        assert!(!app.busy && !app.update_failed);
+        assert!(app.content_lines().iter().any(|l|
+            l.y < 588 && l.text.contains("is up to date")),
+            "{:?}", app.content_lines().iter().map(|l| &l.text).collect::<Vec<_>>());
+        // Update available.
+        finish(&mut app, Ok(JobOutcome {
+            message: "Update 99.0.0 available - press Update now".into(),
+            update_manifest: Some(crate::update::Manifest {
+                version: "99.0.0".into(),
+                deb_url: "https://x/rustdroid_99.0.0_amd64.deb".into(),
+                sha256: Some("00".into()), notes: String::new() }),
+            update_checked: true, ..Default::default() }));
+        assert_eq!(app.update_available.as_deref(), Some("99.0.0"));
+        assert!(app.widgets().iter().any(|w| w.label == "Update now to 99.0.0"));
+        assert!(app.content_lines().iter().any(|l|
+            l.y < 588 && l.text.contains("Update 99.0.0 available")));
+        // Error (rate limit): plain, persistent, Retry button.
+        finish(&mut app, Err(
+            "GitHub rate limit hit (HTTP 403) - wait a few minutes, then press Retry update check".into()));
+        assert!(app.update_failed && !app.update_in_flight);
+        assert!(app.widgets().iter().any(|w| w.label == "Retry update check"));
+        assert!(app.content_lines().iter().any(|l|
+            l.y < 588 && l.text.contains("Update check failed")
+                && l.text.contains("rate limit")),
+            "{}", app.update_status);
     }
 
     #[test]
