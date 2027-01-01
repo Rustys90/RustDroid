@@ -1,6 +1,6 @@
 [package]
 name = "rustdroid"
-version = "0.7.13"
+version = "0.7.15"
 edition = "2021"
 description = "Very light Rust shell for Android gaming on Linux (droiduin/apklayer light engines)"
 license = "MIT"
