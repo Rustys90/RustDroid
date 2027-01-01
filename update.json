@@ -1,6 +1,6 @@
 {
-  "version": "0.7.28",
-  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.28/rustdroid_0.7.28_amd64.deb",
-  "sha256": "85cd7a8ba6efcd77eb511877fa9598be4db07d4b5449fa573bfc343caacd3c06",
-  "notes": "RustDroid 0.7.28 - desktop notifications (rustdroid notify). Tests 126/126."
+  "version": "0.7.29",
+  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.29/rustdroid_0.7.29_amd64.deb",
+  "sha256": "5f8aad7f967310c497121b089dd1bc6b3affca68665dfbcf960da882068afaa0",
+  "notes": "RustDroid 0.7.29 - droiduin v0.5.2 pin. Tests 127/127."
 }
