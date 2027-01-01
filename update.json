@@ -1,6 +1,6 @@
 {
-  "version": "0.7.25",
-  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.25/rustdroid_0.7.25_amd64.deb",
-  "sha256": "529e158b6aa8241023b332473d704c73877259e4d53636c50f09381caff2f189",
-  "notes": "RustDroid 0.7.25 - Q20 Lunaria detect/info (experimental, honest labels, never bundled/default). Tests 119/119."
+  "version": "0.7.26",
+  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.26/rustdroid_0.7.26_amd64.deb",
+  "sha256": "b842b8fb4e68690bad4c2b58b2ff885fa1cf483864f69533c819954bcae0a01e",
+  "notes": "RustDroid 0.7.26 - START loop fixed (Setup START launches, Roblox Sober-first), updater outcome visible. Tests 123/123."
 }
