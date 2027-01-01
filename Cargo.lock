@@ -4,4 +4,4 @@ version = 4
 
 [[package]]
 name = "rustdroid"
-version = "0.7.17"
+version = "0.7.18"
