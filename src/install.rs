@@ -336,6 +336,7 @@ pub struct InstallPlan {
     /// Bundle: extract splits/obbs here before running commands.
     pub extract_dir: Option<PathBuf>,
     pub package: Option<String>,
+    pub abis: Vec<String>,
 }
 
 fn stem_of(path: &str) -> String {
@@ -439,7 +440,7 @@ pub fn plan_install_sdk(
             };
             let package = manifest_of_apk_file(Path::new(path))
                 .and_then(|i| i.package);
-            Ok(InstallPlan { kind, notes, commands, extract_dir, package })
+            Ok(InstallPlan { kind, notes, commands, extract_dir, package, abis: if Path::new(path).is_file() { zip_entries_file(Path::new(path)).map(|e| abis_from_entry_names(e.iter().map(|x| x.name.as_str()))).unwrap_or_default() } else { Vec::new() } })
         }
         InstallKind::Bundle => {
             let info = inspect_bundle_file(Path::new(path))
@@ -462,7 +463,7 @@ pub fn plan_install_sdk(
             Ok(InstallPlan {
                 kind, notes,
                 commands: crate::cmd_install(path),
-                extract_dir: None, package: info.package,
+                extract_dir: None, package: info.package, abis: info.abis.clone(),
             })
         }
         InstallKind::Obb => {
