@@ -478,45 +478,31 @@ fn install_cmd(args: &[String], dry: bool) -> i32 {
             }
         }
     }
-    // droiduin targets Android 15 / API 35 (minSdk freshness warning).
-    let container_sdk = Some(35);
     // All-or-nothing preflight: plan every file before installing any.
-    let plans = match install::plan_batch(&files, detect_arm_translation(), container_sdk) {
-        Ok(p) => p,
-        Err(errors) => {
-            for e in &errors { eprintln!("error: {e}"); }
-            return err(&format!(
-                "batch refused: {} of {} file(s) bad — nothing installed",
-                errors.len(), files.len()));
-        }
-    };
-    if !dry {
-        if let Err(e) = light_engine_ready() { return err(&e); }
+    if let Err(errors) = install::plan_batch(&files, detect_arm_translation(), Some(35)) {
+        for e in &errors { eprintln!("error: {e}"); }
+        return err(&format!(
+            "batch refused: {} of {} file(s) bad — nothing installed",
+            errors.len(), files.len()));
     }
     let total = files.len();
     let mut ok = 0usize;
-    for (i, (file, plan)) in files.iter().zip(plans.iter()).enumerate() {
+    let cancel = std::sync::atomic::AtomicBool::new(false);
+    for (i, file) in files.iter().enumerate() {
         if total > 1 { println!("[{}/{}] {file}", i + 1, total); }
-        for n in &plan.notes { println!("{n}"); }
-        if !dry {
-            if let Some(dir) = &plan.extract_dir {
-                match install::extract_bundle(file, dir) {
-                    Ok(written) => println!("extracted {} file(s) to {}", written.len(), dir.display()),
-                    Err(e) => { eprintln!("error: {file}: {e}"); continue; }
-                }
+        let mut progress = |stage: &str, pct: Option<f32>| {
+            match pct {
+                Some(p) => println!("[{p:3.0}%] {stage}"),
+                None => println!("[...] {stage}"),
             }
-        }
-        let code = run_cmds(&plan.commands, dry);
-        if code == 0 {
-            ok += 1;
-            if !dry {
-                install::record_recent_install(file);
-                if let Some(pkg) = &plan.package {
-                    println!("installed {pkg} — launch: rustdroid launch {pkg}");
-                }
+        };
+        match jobs::run_install_job(file, dry, &mut progress, &cancel) {
+            Ok(outcome) => {
+                for n in &outcome.log { println!("{n}"); }
+                println!("{}", outcome.message);
+                ok += 1;
             }
-        } else if total > 1 {
-            eprintln!("error: {file} failed (exit {code}) — continuing with the rest");
+            Err(e) => eprintln!("error: {file}: {e}"),
         }
     }
     if total > 1 {
