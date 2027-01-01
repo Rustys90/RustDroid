@@ -1,6 +1,6 @@
 {
-  "version": "0.7.22",
-  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.22/rustdroid_0.7.22_amd64.deb",
-  "sha256": "f98334b250e525df44ce3299448e90128b463e42d2d50667c4d736cfb33c297f",
-  "notes": "RustDroid 0.7.22 - Lepton + Leptron detect/info (doctor WARN rows, runtime commands, pinned verify route; heavy container, never bundled/default). Tests 114/114."
+  "version": "0.7.23",
+  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.23/rustdroid_0.7.23_amd64.deb",
+  "sha256": "0d0f7eb3a848bbd5c51cef2ad2e3ddd731f3c71bbc06e56253dbfa0e6e1aeea1",
+  "notes": "RustDroid 0.7.23 - drag-drop install (drop game files onto window any screen, multi-drop queue, unsupported named skipped, Preview honoured). Tests 116/116."
 }
