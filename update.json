@@ -1,6 +1,1 @@
-{
-  "version": "0.7.15",
-  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.15/rustdroid_0.7.15_amd64.deb",
-  "sha256": "cabf7fd718b65c1fafd10784281363b04958ddc6bc81480187959af0f619adf3",
-  "notes": "Video font everywhere, install fix, auto-updater"
-}
+{"version":"0.7.16","deb_url":"https://github.com/Rustys90/RustDroid/releases/download/v0.7.16/rustdroid_0.7.16_amd64.deb","sha256":"d2d50ee80426deb2d1b3a8b38b8c30301e3c3c821436a631bb045be9714eb97e","notes":"RustDroid 0.7.16 - default update source is now the raw update.json manifest (no GitHub API rate limit); saved old-API config migrates automatically."}
