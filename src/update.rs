@@ -5,15 +5,22 @@
 //!  1. Simple: {"version":"0.7.13","deb_url":"https://.../rustdroid_0.7.13_amd64.deb","sha256":"<hex>","notes":"..."}
 //!  2. GitHub Releases API latest: tag_name + assets[] (.deb asset,
 //!     browser_download_url, optional digest "sha256:<hex>").
-//! Default source is the GitHub repo below; it does not exist publicly
-//! yet (404 checked 2027-01-01) so checks fail plainly until Rusty
-//! approves creating a public release repo. Override any time:
-//! RUSTDROID_UPDATE_URL env or url= in ~/.config/rustdroid/update.conf.
+//! Default source is the raw update.json manifest in the public
+//! Rustys90/RustDroid repo (not the GitHub Releases API, whose
+//! unauthenticated 60/hour/IP rate limit can block update checks).
+//! The manifest points at the release .deb + its SHA-256. Override
+//! any time: RUSTDROID_UPDATE_URL env or url= in
+//! ~/.config/rustdroid/update.conf. A saved config still holding the
+//! old API default is migrated to the raw manifest automatically.
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 
 pub const DEFAULT_MANIFEST_URL: &str =
+    "https://raw.githubusercontent.com/Rustys90/RustDroid/main/update.json";
+/// Pre-0.7.16 default; migrated on load, never used as a source again
+/// unless explicitly passed via env/--manifest.
+const OLD_API_MANIFEST_URL: &str =
     "https://api.github.com/repos/Rustys90/RustDroid/releases/latest";
 pub const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -39,7 +46,10 @@ pub fn load_config() -> UpdateConfig {
         for line in text.lines() {
             if let Some((k, v)) = line.split_once('=') {
                 match k.trim() {
-                    "url" if !v.trim().is_empty() => cfg.url = v.trim().into(),
+                    // Migrate a saved old-API default to the raw manifest;
+                    // any other saved URL is a real user override, kept.
+                    "url" if !v.trim().is_empty() && v.trim() != OLD_API_MANIFEST_URL =>
+                        cfg.url = v.trim().into(),
                     "auto_check" => cfg.auto_check = matches!(v.trim(), "1" | "true" | "on" | "yes"),
                     _ => {}
                 }
@@ -263,6 +273,14 @@ mod tests {
         save_config(&cfg).unwrap();
         let loaded = load_config();
         assert!(!loaded.auto_check);
+        // Default source is the raw manifest, never the rate-limited API.
+        assert_eq!(DEFAULT_MANIFEST_URL,
+            "https://raw.githubusercontent.com/Rustys90/RustDroid/main/update.json");
+        // A saved old-API default migrates to the raw manifest.
+        std::env::remove_var("RUSTDROID_UPDATE_URL");
+        std::fs::write(config_path(),
+            format!("url={OLD_API_MANIFEST_URL}\nauto_check=1\n")).unwrap();
+        assert_eq!(load_config().url, DEFAULT_MANIFEST_URL);
         std::env::remove_var("RUSTDROID_HOME");
     }
 }
