@@ -16,6 +16,7 @@ pub struct ExternalRuntimes {
     pub nightcap: bool, // Nightcap-Mac (macOS client)
     pub nightcap_android: bool,
     pub ahl: bool, // Q18 experimental native engine, info only
+    pub bifrost: bool, // Q19 experimental ARM64 games engine
 }
 
 fn in_path(bin: &str) -> bool {
@@ -60,6 +61,8 @@ pub fn detect_external() -> ExternalRuntimes {
         nightcap_android,
         ahl: in_path("ahl")
             || Path::new("/usr/share/applications/ahl.desktop").exists(),
+        bifrost: in_path("bifrost-emu")
+            || Path::new(&format!("{home}/.local/bin/bifrost-emu")).exists(),
     }
 }
 
@@ -81,6 +84,15 @@ pub const DROIDUIN_SHA256SUMS_URL: &str =
 pub const DROIDUIN_DEB_SHA256: &str =
     "74312a592710a53b8b6d8ea2789c24d2b884b8afc8803f59ceb2c1118f4cdc01";
 pub const DROIDUIN_DEB_BYTES: u64 = 102_626_732;
+/// ARM64 translation component for droiduin 0.5.1 (Digitalis bridge,
+/// ~4 MB, separate download - base package alone refuses arm64-only
+/// APKs). Pinned from upstream v0.5.1 SHA256SUMS, fetched 2027-01-01.
+pub const DROIDUIN_ARM_BRIDGE_FILE: &str =
+    "droiduin-arm64-bridge-0.4.9_digitalis.8d41ecf7-x86_64.tar.zst";
+pub const DROIDUIN_ARM_BRIDGE_URL: &str =
+    "https://github.com/allenguarnes/droiduin/releases/download/v0.5.1/droiduin-arm64-bridge-0.4.9_digitalis.8d41ecf7-x86_64.tar.zst";
+pub const DROIDUIN_ARM_BRIDGE_SHA256: &str =
+    "6cd0e09dc3fec674f26a376b30b65ef939bbfd1bcf2ffcd83702980d21b4db9c";
 pub const QUADRA_UPSTREAM: &str = "https://github.com/QuadraHQ/Quadra";
 pub const QUADRA_PINNED_TAG: &str = "v0.55.1";
 pub const NIGHTCAP_UPSTREAM: &str = "https://github.com/CoderDayton/nightcap-mac";
