@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.16 — 2027-01-01
+- **Update source: raw manifest, no GitHub API rate limit.** Default
+  updater source switched from api.github.com releases/latest
+  (unauthenticated 60/hour/IP limit can block checks) to
+  raw.githubusercontent.com/Rustys90/RustDroid/main/update.json,
+  which points at the release .deb + SHA-256. A saved update.conf
+  still holding the old API default migrates automatically; real
+  user overrides (env/config/--manifest) are kept, and the GitHub
+  Releases API manifest format still parses if explicitly given.
+
 ## 0.7.15 — 2027-01-01
 - **Video font everywhere (Rusty order).** All app text now uses the
   Comic History paper-cutout video fonts on every screen/widget:
