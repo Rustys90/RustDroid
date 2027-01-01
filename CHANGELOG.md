@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.18 — 2027-01-01
+- **Updater result no longer disappears (Rusty real PC).** Root
+  cause: check outcomes were written only to the generic status
+  line, rendered white-on-light behind the Dock; a failed check
+  (e.g. old GitHub API rate limit) vanished with the loading
+  overlay. Now Settings keeps a persistent outcome line inside the
+  panel: checking / up to date / update available / plain error,
+  with a Retry update check button after any failure or cancel.
+  Download errors name the HTTP status; GitHub 403/429 rate limits
+  are called out plainly with wait + Retry guidance. Loading bar
+  unchanged. Includes 0.7.17 ARM64 install + Preview toggle fixes.
+
 ## 0.7.17 — 2027-01-01
 - **ARM64-only game install fix (Rusty real PC, Delta APK).** Root
   cause: droiduin base package alone refuses arm64-v8a-only APKs;
