@@ -1,6 +1,6 @@
 {
-  "version": "0.7.21",
-  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.21/rustdroid_0.7.21_amd64.deb",
-  "sha256": "bbd38d01e16ca8eec8cc87eb170494e4bd84befd8c29227f732558002004feed",
-  "notes": "RustDroid 0.7.21 - deep bug hunt round 2: zip-bomb/CRC caps, cancel process-group, updater traversal/digest pairing, engine/RAM caps, config injection guards, GUI wheel scroll/unicode/keyboard. Tests 113/113."
+  "version": "0.7.22",
+  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.22/rustdroid_0.7.22_amd64.deb",
+  "sha256": "f98334b250e525df44ce3299448e90128b463e42d2d50667c4d736cfb33c297f",
+  "notes": "RustDroid 0.7.22 - Lepton + Leptron detect/info (doctor WARN rows, runtime commands, pinned verify route; heavy container, never bundled/default). Tests 114/114."
 }
