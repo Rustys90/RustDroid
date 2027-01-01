@@ -1,6 +1,6 @@
 {
-  "version": "0.7.20",
-  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.20/rustdroid_0.7.20_amd64.deb",
-  "sha256": "6c7c26d4d21c2b9a3bf0aca5177ec12023037498fbf31b59be4532c94256dc1b",
-  "notes": "RustDroid 0.7.20 - Q19 Bifrost/Asgard detect/info: doctor WARN row, runtime bifrost info, pinned 2.8.2 + SHA-256 verify route, ~5 GB setup warning. Experimental, RAM/FPS unmeasured, Roblox blocked upstream, never bundled/default."
+  "version": "0.7.21",
+  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.21/rustdroid_0.7.21_amd64.deb",
+  "sha256": "bbd38d01e16ca8eec8cc87eb170494e4bd84befd8c29227f732558002004feed",
+  "notes": "RustDroid 0.7.21 - deep bug hunt round 2: zip-bomb/CRC caps, cancel process-group, updater traversal/digest pairing, engine/RAM caps, config injection guards, GUI wheel scroll/unicode/keyboard. Tests 113/113."
 }
