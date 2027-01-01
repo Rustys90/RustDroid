@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.7.15 — 2027-01-01
+- **Video font everywhere (Rusty order).** All app text now uses the
+  Comic History paper-cutout video fonts on every screen/widget:
+  Inter Tight (small/body/label/head), JetBrains Mono Bold (titles,
+  the video big word), Kaushan Script (hero/lead). Replaces the
+  Liberation Sans SF-like atlas; same 3x supersampled 4-bit grayscale
+  crisp-AA pipeline. All three fonts SIL OFL 1.1; font files +
+  FONT-LICENSES.txt in tools/fonts/, licence shipped in .deb docs.
+  Verified: tests 105/105 clean-HOME, extracted .deb CLI+GUI 0.7.15,
+  home/settings/keymap screenshots eye-read (v0715-*.png).
+
+## 0.7.14 — 2027-01-01
+- **Install kick-home bug fix (Rusty real PC).** Root cause: no
+  engine -> Preview only locked ON -> install was a dry preview,
+  but completion treated it as installed and jumped Home with
+  nothing downloaded. Now: choosing a game with no engine opens
+  setup, keeps the chosen file, installs automatically after
+  setup; preview outcomes stay on Install and say nothing was
+  installed; install errors stay visible on Install tab.
+
 ## 0.7.13 — 2027-01-01
 - **Auto-updater (Rusty: no constant uninstall/install).** Settings
   Check for Updates + Auto-check toggle, Play banner when a newer
