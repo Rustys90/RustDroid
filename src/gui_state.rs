@@ -7,7 +7,7 @@ use crate::icon::{load_or_extract_icon, IconImage};
 use crate::install::{install_kind, load_recent_installs};
 use crate::{cmd_launch, cmd_start, cmd_status, cmd_stop, detect_arm_translation, detect_host,
             doctor_lines, light_engine_ready, list_instances, load_profile, parse_keymap, run_cmds_capture, SESSION_NOT_RUNNING,
-            save_profile, serialize_keymap, valid_package, Binding, Profile};
+            save_profile, serialize_keymap, valid_package, Binding, Profile, cmd_app_list};
 
 pub fn downloads_lines() -> Vec<String> {
     vec![
@@ -51,7 +51,7 @@ pub enum Action {
     OpenSetup, CloseSetup, RunSetup, ToggleSetupDetails, SetupTranslator(usize),
     CycleResolution, Screenshot, MuteToggle, ToggleFullscreen, RuntimeInfo,
     ToggleMaxFps, ApiSel(usize), CancelJob, AddGame,
-    CheckUpdates, ApplyUpdate, ToggleAutoUpdate,
+    CheckUpdates, ApplyUpdate, ToggleAutoUpdate, ListApps,
     EditX(f32), EditY(f32), EditR(f32), Focus(Field),
 }
 
@@ -160,6 +160,8 @@ pub struct App {
     pub update_in_flight: bool,
     pub update_applying: bool,
     pub pending_install: Option<String>,
+    pub muted: bool,
+    pub setup_return_tab: Tab,
     pub install_in_flight: bool,
 }
 
@@ -200,7 +202,31 @@ pub fn save_preview_choice(on: bool) {
     let _ = std::fs::write(&path, if on { "preview=on\n" } else { "preview=off\n" });
 }
 
+pub fn prefs_path() -> std::path::PathBuf { crate::config_dir().join("prefs.conf") }
 impl App {
+    pub fn save_prefs(&self) {
+        let path = prefs_path();
+        if let Some(d) = path.parent() { let _ = fs::create_dir_all(d); }
+        let _ = fs::write(&path, format!("preset={}\nresolution={}\napi={}\nmax_fps={}\nadvanced={}\n",
+            self.preset_idx, self.resolution_idx, self.api_idx,
+            if self.max_fps {"on"} else {"off"}, if self.advanced {"on"} else {"off"}));
+    }
+    pub fn load_prefs(&mut self) {
+        if let Ok(t) = fs::read_to_string(prefs_path()) {
+            for l in t.lines() {
+                let mut it = l.splitn(2, '=');
+                match (it.next(), it.next()) {
+                    (Some("preset"), Some(v)) => if let Ok(n)=v.parse::<usize>() { self.preset_idx=n.min(3); },
+                    (Some("resolution"), Some(v)) => if let Ok(n)=v.parse::<usize>() { if n < crate::tune::LADDER.len() { self.resolution_idx=n; } },
+                    (Some("api"), Some(v)) => if let Ok(n)=v.parse::<usize>() { self.api_idx=n.min(2); },
+                    (Some("max_fps"), Some(v)) => self.max_fps = v=="on",
+                    (Some("advanced"), Some(v)) => self.advanced = v=="on",
+                    _ => {}
+                }
+            }
+        }
+    }
+
     /// No filesystem access — for tests and first paint.
     pub fn blank() -> App {
         App {
@@ -230,7 +256,7 @@ impl App {
             auto_update: true, update_available: None, update_manifest: None,
             update_status: "Updates: not checked yet".into(),
             update_failed: false, update_in_flight: false, update_applying: false,
-            pending_install: None, install_in_flight: false,
+            pending_install: None, install_in_flight: false, muted: false, setup_return_tab: Tab::Play,
         }
     }
 
@@ -238,7 +264,7 @@ impl App {
         let mut app = App::blank();
         app.jobs_enabled = true;
         app.refresh_doctor();
-        app.dry_run = load_preview_choice(); // user choice, default OFF (real install)
+        app.dry_run = load_preview_choice(); app.load_prefs(); // user choice, default OFF (real install)
         app.refresh_instances();
         app.recent = load_recent_installs();
         app.refresh_icons();
@@ -623,7 +649,7 @@ impl App {
                 self.refresh_doctor();
                 self.status = if self.ready { "doctor: READY".into() } else { "doctor: NOT READY - Preview toggle stays your choice".into() };
             }
-            Action::Preset(i) => self.preset_idx = i,
+            Action::Preset(i) => { self.preset_idx = i.min(3); self.save_prefs(); self.status = format!("Preset: {}", PRESETS[self.preset_idx]); }
             Action::CreateInstance => self.create_instance(),
             Action::SelectInstance(i) => {
                 self.selected_instance = Some(i);
@@ -676,6 +702,7 @@ impl App {
             }
             Action::GoogleSetup => {
                 self.google_lines = downloads_lines();
+                self.status = "Downloads: microG + Aurora Store + F-Droid (no Play Store)".into();
             }
             Action::ImageChoiceSel(latest) => {
                 self.translator_idx = if latest { 0 } else { 1 };
@@ -714,7 +741,12 @@ impl App {
                     Err(e) => format!("not saved, invalid: {e}"),
                 };
             }
-            Action::SelectBinding(i) => self.selected_binding = Some(i),
+            Action::SelectBinding(i) => {
+                self.selected_binding = Some(i);
+                self.status = self.bindings.get(i)
+                    .map(|b| format!("Selected {} {} - Left/Right/Up/Down move it", b.action, b.key))
+                    .unwrap_or_else(|| "Binding no longer exists - press Load".into());
+            }
             Action::PlayBig => {
                 // One big button: launch package on the first engine;
                 // if it fails, the other engine is tried once
@@ -849,6 +881,7 @@ impl App {
                 }
             }
             Action::StopBig => self.run(cmd_stop()),
+            Action::ListApps => { self.run(cmd_app_list()); self.status = "Installed apps (droiduin list) - see output below".into(); }
             Action::TunePotato => {
                 let cmds = crate::tune::tune_commands(crate::tune::TunePreset::Potato, false);
                 self.run(cmds);
@@ -862,7 +895,7 @@ impl App {
             Action::Resolution(i) => {
                 if let Some(r) = crate::tune::LADDER.get(i) {
                     if self.caps.unlocked(r) {
-                        self.resolution_idx = i;
+                        self.resolution_idx = i; self.save_prefs();
                         self.status = format!("Resolution {} ({}x{}, {} dpi)", r.label, r.width, r.height, r.density);
                     } else {
                         self.status = self.caps.lock_reason(r);
@@ -870,7 +903,7 @@ impl App {
                 }
             }
             Action::ToggleMaxFps => {
-                self.max_fps = !self.max_fps;
+                self.max_fps = !self.max_fps; self.save_prefs();
                 let api = self.api_choice();
                 let cmds = crate::fps::max_fps_commands(self.refresh_hz, api, !self.max_fps);
                 self.run(cmds);
@@ -881,7 +914,7 @@ impl App {
                 };
             }
             Action::ApiSel(i) => {
-                self.api_idx = i.min(2);
+                self.api_idx = i.min(2); self.save_prefs();
                 self.status = format!("Graphics: {} (Vulkan first where GPU+game support it, GLES fallback)",
                     ["Auto", "Vulkan", "GLES"][self.api_idx]);
                 if self.max_fps {
@@ -899,15 +932,15 @@ impl App {
                 self.status = format!("Auto-check for updates: {}",
                     if self.auto_update { "ON" } else { "OFF" });
             }
-            Action::ToggleAdvanced => self.advanced = !self.advanced,
+            Action::ToggleAdvanced => { self.advanced = !self.advanced; self.save_prefs(); self.status = if self.advanced { "More settings shown".into() } else { "More settings hidden".into() }; }
             Action::TranslatorInfo => {
                 self.log = crate::tune::translator_lines(detect_arm_translation());
             }
             Action::LiteInfo => {
                 self.log = downloads_lines();
             }
-            Action::OpenSetup => { self.setup_open = true; self.focus = None; }
-            Action::CloseSetup => { self.setup_open = false; self.tab = Tab::Play; }
+            Action::OpenSetup => { if !self.setup_open { self.setup_return_tab = self.tab; } self.setup_open = true; self.focus = None; }
+            Action::CloseSetup => { self.setup_open = false; self.tab = if self.setup_phase == SetupPhase::Done { Tab::Play } else { self.setup_return_tab }; }
             Action::RunSetup => self.run_setup(),
             Action::ToggleSetupDetails => self.setup_details = !self.setup_details,
             Action::SetupTranslator(i) => {
@@ -921,7 +954,7 @@ impl App {
                 for step in 1..=n {
                     let i = (self.resolution_idx + step) % n;
                     if self.caps.unlocked(&crate::tune::LADDER[i]) {
-                        self.resolution_idx = i;
+                        self.resolution_idx = i; self.save_prefs();
                         break;
                     }
                 }
@@ -933,7 +966,7 @@ impl App {
                     .map(std::path::PathBuf::from).unwrap_or_default();
                 let secs = std::time::SystemTime::now()
                     .duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
-                let dest = home.join("Pictures/RustDroid").join(format!("rustdroid-{secs}.png"));
+                let dest = home.join("Pictures/RustDroid").join(format!("rustdroid-{secs}-{}.png", std::process::id()));
                 if let Some(parent) = dest.parent() { let _ = fs::create_dir_all(parent); }
                 let path = dest.to_string_lossy().into_owned();
                 let done = [["grim", path.as_str()], ["scrot", path.as_str()],
@@ -947,7 +980,8 @@ impl App {
                         std::process::Command::new(argv[0]).args(&args)
                             .output().map(|o| o.status.success()).unwrap_or(false)
                     });
-                self.status = if done {
+                let verified = done && fs::metadata(&dest).map(|m| m.len() > 0).unwrap_or(false);
+                self.status = if verified {
                     format!("Host screenshot saved: {path}")
                 } else {
                     "Screenshot failed: install grim (Wayland) or scrot (X11)".into()
@@ -957,8 +991,16 @@ impl App {
                 let done = std::process::Command::new("pactl")
                     .args(["set-sink-mute", "@DEFAULT_SINK@", "toggle"])
                     .output().map(|o| o.status.success()).unwrap_or(false);
-                self.status = if done { "Sound mute toggled".into() }
-                    else { "Mute needs pactl (PipeWire/PulseAudio)".into() };
+                if done {
+                    // Reflect real state, not a guess.
+                    let q = std::process::Command::new("pactl")
+                        .args(["get-sink-mute", "@DEFAULT_SINK@"]).output();
+                    self.muted = q.map(|o| String::from_utf8_lossy(&o.stdout).contains("yes"))
+                        .unwrap_or(!self.muted);
+                    self.status = if self.muted { "Sound muted".into() } else { "Sound on".into() };
+                } else {
+                    self.status = "Mute needs pactl (PipeWire/PulseAudio)".into();
+                }
             }
             Action::RuntimeInfo => {
                 self.log = crate::runtimes::runtime_lines(&crate::runtimes::detect_external());
@@ -1030,6 +1072,10 @@ impl App {
     }
 
     fn edit_binding(&mut self, f: impl Fn(&mut Binding)) {
+        if self.selected_binding.is_none() {
+            self.status = "Select a binding row first, then move it".into();
+            return;
+        }
         if let Some(i) = self.selected_binding {
             if let Some(b) = self.bindings.get_mut(i) {
                 f(b);
@@ -1197,7 +1243,7 @@ impl App {
         // Dock (macOS-lookalike): same apps as sidebar, bottom centre.
         for (i, (label, icon, action, active)) in [
             ("Dock Home", "home", Action::Tab(Tab::Play), self.tab == Tab::Play && !self.setup_open),
-            ("Dock Install", "install", Action::AddGame, self.tab == Tab::Install),
+            ("Dock Install", "install", Action::Tab(Tab::Install), self.tab == Tab::Install && !self.setup_open),
             ("Dock Keymap", "key", Action::Tab(Tab::Keymap), self.tab == Tab::Keymap),
             ("Dock Settings", "gear", Action::Tab(Tab::Settings), self.tab == Tab::Settings),
             ("Dock Setup", "bolt", Action::OpenSetup, self.setup_open),
@@ -1239,7 +1285,7 @@ impl App {
                 w.push(play);
             }
             if self.busy {
-                let mut cancel = Widget::new(Rect { x: 588, y: 532, w: 96, h: 36 },
+                let mut cancel = Widget::new(Rect { x: 848, y: 84, w: 96, h: 36 },
                     "Cancel", Action::CancelJob);
                 cancel.kind = Kind::Primary; cancel.primary = true;
                 w.push(cancel);
@@ -1262,7 +1308,7 @@ impl App {
                     ("key", "Keys", Action::Tab(Tab::Keymap), self.tab == Tab::Keymap),
                     ("camera", "Shot", Action::Screenshot, false),
                     ("expand", "Full", Action::ToggleFullscreen, self.fullscreen),
-                    ("volume", "Mute", Action::MuteToggle, false),
+                    ("volume", "Mute", Action::MuteToggle, self.muted),
                 ].iter().enumerate() {
                     let mut wd = Widget::new(Rect { x: 464 + i as i32 * 34, y: 116, w: 30, h: 30 },
                         label, *action);
@@ -1299,7 +1345,7 @@ impl App {
                 card(&mut w, 760, 462, 88, 28, "Engine",
                     if self.ready { "droiduin ready" } else { "not installed" },
                     "2 GB cap", "bolt", Action::OpenSetup);
-                btn(&mut w, 856, 462, 80, 28, "List apps", Action::StopBig, false);
+                btn(&mut w, 856, 462, 80, 28, "List apps", Action::ListApps, false);
                 // Library shelf: up to 3 game tiles + Add APK.
                 if self.recent.is_empty() {
                     let mut empty = Widget::new(Rect { x: 108, y: 500, w: 196, h: 84 },
@@ -1316,7 +1362,7 @@ impl App {
                             Rect { x: 108 + i as i32 * 208, y: 500, w: 196, h: 84 },
                             name, Action::RecentInstall(i));
                         tile.kind = Kind::Tile; tile.icon = "play";
-                        tile.sub = "droiduin".into();
+                        tile.sub = if self.translator_idx == 1 { "apklayer".into() } else { "droiduin".into() };
                         tile.badge = ext;
                         tile.active = self.selected_game == i;
                         w.push(tile);
@@ -1367,8 +1413,10 @@ impl App {
                 w.push(field);
                 btn(&mut w, 660, 84, 128, 48, "Load", Action::LoadKeymap, false);
                 btn(&mut w, 800, 84, 128, 48, "Check", Action::ValidateKeymap, false);
-                for (i, b) in self.bindings.iter().take(8).enumerate() {
-                    let mut row = Widget::new(Rect { x: 104, y: 156 + i as i32 * 40, w: 824, h: 34 },
+                let kstart = self.selected_binding.map(|i| i.saturating_sub(7)).unwrap_or(0)
+                    .min(self.bindings.len().saturating_sub(8));
+                for (i, b) in self.bindings.iter().enumerate().skip(kstart).take(8) {
+                    let mut row = Widget::new(Rect { x: 104, y: 156 + (i - kstart) as i32 * 40, w: 824, h: 34 },
                         &format!("{:<10} {:<12} x={:.2} y={:.2}{}", b.action, b.key, b.x, b.y,
                             b.radius.map(|r| format!(" r={r:.2}")).unwrap_or_default()),
                         Action::SelectBinding(i));
@@ -1450,7 +1498,7 @@ impl App {
             }
         }
         if self.busy {
-            let mut cancel = Widget::new(Rect { x: 588, y: 532, w: 96, h: 36 },
+            let mut cancel = Widget::new(Rect { x: 848, y: 84, w: 96, h: 36 },
                 "Cancel", Action::CancelJob);
             cancel.kind = Kind::Primary; cancel.primary = true; cancel.icon = "check";
             w.push(cancel);
