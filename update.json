@@ -1,6 +1,6 @@
 {
-  "version": "0.7.27",
-  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.27/rustdroid_0.7.27_amd64.deb",
-  "sha256": "371410b80e0b0a472e5a450fad66ce37b16a2ed025c6868a14cbf304093a8699",
-  "notes": "RustDroid 0.7.27 - Roblox route choice: custom APK defaults droiduin/apklayer, Sober explicit only. Tests 124/124."
+  "version": "0.7.28",
+  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.28/rustdroid_0.7.28_amd64.deb",
+  "sha256": "85cd7a8ba6efcd77eb511877fa9598be4db07d4b5449fa573bfc343caacd3c06",
+  "notes": "RustDroid 0.7.28 - desktop notifications (rustdroid notify). Tests 126/126."
 }
