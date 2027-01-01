@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.7.17 — 2027-01-01
+- **ARM64-only game install fix (Rusty real PC, Delta APK).** Root
+  cause: droiduin base package alone refuses arm64-v8a-only APKs;
+  ARM translation is a separate ~4 MB Digitalis bridge component,
+  and RustDroid wrongly reported it present whenever droiduin was
+  installed. Now: ABI detected before install; arm64-only games
+  auto-download the pinned bridge component (SHA-256 verified,
+  loading bar) and install it via `droiduin component install
+  arm64-bridge`, then install into droiduin. If that route fails,
+  labelled fallback to apklayer, then Bifrost/Asgard (experimental,
+  installs + starts); AHL detected-but-no-CLI and no-route cases
+  fail plainly naming every route tried. 32-bit ARM goes apklayer
+  first. CLI install shares the same job as GUI. Generic APK
+  compatibility only.
+- **Preview only toggle fix (Rusty bug).** Toggle was locked ON
+  whenever doctor was NOT READY (even with engine present), so
+  turning it off auto-turned back on. Now user-controlled, default
+  OFF, persisted in ~/.config/rustdroid/preview.conf, never
+  auto-flipped by doctor/setup/install; no-engine Install still
+  plainly asks setup first and keeps the chosen game.
+- Verified: arm64 fixture test (bridge missing -> auto-install ->
+  droiduin success; droiduin failure -> labelled apklayer fallback).
+
 ## 0.7.16 — 2027-01-01
 - **Update source: raw manifest, no GitHub API rate limit.** Default
   updater source switched from api.github.com releases/latest
