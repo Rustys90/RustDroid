@@ -169,20 +169,27 @@ fn detect_storage_rotational() -> Option<bool> {
 
 /// ARM64 translation: Digitalis bridge inside droiduin (open,
 /// ARM64-only). 32-bit ARM goes to apklayer. User-installed; detect only.
+pub fn arm_bridge_installed_in(root: &Path) -> bool {
+    // droiduin 0.5.1: bridge is a separate ~4 MB component, NOT part of
+    // the base package. Active version is named by components/arm64-bridge/current
+    // and must contain lib/libdroiduin_arm64_bridge.so. Merely having
+    // droiduin installed does not mean ARM64 apps can install (Rusty
+    // real-PC bug: Delta arm64-only APK refused by droiduin).
+    let comp = root.join("components/arm64-bridge");
+    let Ok(current) = fs::read_to_string(comp.join("current")) else { return false };
+    let version = current.trim();
+    !version.is_empty() && !version.contains('/')
+        && comp.join(version).join("lib/libdroiduin_arm64_bridge.so").is_file()
+}
+
 pub fn detect_arm_translation() -> Option<&'static str> {
-    let home = env::var("HOME").unwrap_or_default();
-    for root in ["/usr/lib/droiduin".to_string(), format!("{home}/.droiduin")] {
-        for file in ["libdigitalis.so", "digitalis.so", "libberberis.so"] {
-            if Path::new(&format!("{root}/{file}")).exists()
-                || Path::new(&format!("{root}/lib/{file}")).exists() {
-                return Some("Digitalis");
-            }
-        }
+    if env::var("DROIDUIN_ARM64_BRIDGE").map(|v| v == "0").unwrap_or(false) {
+        return None;
     }
-    if in_path("droiduin") || Path::new("/usr/lib/droiduin").exists() {
-        return Some("Digitalis");
-    }
-    None
+    let root = env::var("DROIDUIN_ROOT").ok().filter(|v| !v.is_empty())
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|| std::path::PathBuf::from(env::var("HOME").unwrap_or_default()).join(".droiduin"));
+    arm_bridge_installed_in(&root).then_some("Digitalis")
 }
 
 fn parse_kb(s: &str) -> u64 {
