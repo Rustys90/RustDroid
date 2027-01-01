@@ -1,0 +1,16 @@
+[package]
+name = "rustdroid"
+version = "0.7.13"
+edition = "2021"
+description = "Very light Rust shell for Android gaming on Linux (droiduin/apklayer light engines)"
+license = "MIT"
+
+# Zero external crates: std only. No async runtime, no polling.
+[dependencies]
+
+[profile.release]
+opt-level = "s" # measured: smaller, startup/throughput not worse (BENCHMARKS.md)
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
