@@ -154,9 +154,9 @@ fn fetch_text(url: &str, progress: crate::jobs::Progress,
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let dest = dir.join("manifest.json");
     crate::jobs::download(url, &dest, "update info", progress, cancel)
-        .map_err(|e| format!("could not check for updates: {e} \
-            (update source: {url})"))?;
-    std::fs::read_to_string(&dest).map_err(|e| e.to_string())
+        .map_err(|e| format!("could not reach the update server: {e}"))?;
+    std::fs::read_to_string(&dest)
+        .map_err(|e| format!("could not read update info: {e}"))
 }
 
 /// Check only. Ok(Some) = newer available, Ok(None) = up to date.
@@ -164,7 +164,14 @@ pub fn check(url: &str, progress: crate::jobs::Progress,
              cancel: &AtomicBool) -> Result<Option<Manifest>, String> {
     progress("Checking for updates", Some(10.0));
     let text = fetch_text(url, progress, cancel)?;
-    let m = parse_manifest(&text)?;
+    let m = parse_manifest(&text).map_err(|e| {
+        let lower = text.to_lowercase();
+        if lower.contains("rate limit") {
+            "GitHub rate limit hit - wait a few minutes, then press Retry update check".to_string()
+        } else {
+            format!("bad update info from server ({e}) - press Retry update check")
+        }
+    })?;
     progress("Checking for updates", Some(100.0));
     if is_newer(&m.version, CURRENT_VERSION) { Ok(Some(m)) } else { Ok(None) }
 }
@@ -268,6 +275,22 @@ mod tests {
         let found = check(&format!("file://{}", manifest.display()),
             &mut progress, &cancel).unwrap();
         assert_eq!(found.unwrap().version, "99.0.0");
+        // No-update outcome is a plain Ok(None), not silence.
+        std::fs::write(&manifest, format!(
+            r#"{{"version":"{}","deb_url":"https://x/rustdroid_{}_amd64.deb","sha256":"00"}}"#,
+            CURRENT_VERSION, CURRENT_VERSION)).unwrap();
+        assert!(check(&format!("file://{}", manifest.display()),
+            &mut progress, &cancel).unwrap().is_none());
+        // Rate-limit body is named plainly, with Retry guidance.
+        std::fs::write(&manifest,
+            r#"{"message":"API rate limit exceeded for 1.2.3.4."}"#).unwrap();
+        let err = check(&format!("file://{}", manifest.display()),
+            &mut progress, &cancel).unwrap_err();
+        assert!(err.contains("rate limit") && err.contains("Retry"), "{err}");
+        // Missing/unreachable source is a plain error, never swallowed.
+        let err = check("file:///definitely/missing-rustdroid-manifest.json",
+            &mut progress, &cancel).unwrap_err();
+        assert!(err.contains("could not reach"), "{err}");
         // Config roundtrip.
         let cfg = UpdateConfig { url: "https://example/m.json".into(), auto_check: false };
         save_config(&cfg).unwrap();
