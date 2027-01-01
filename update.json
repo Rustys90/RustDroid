@@ -1,6 +1,6 @@
 {
-  "version": "0.7.26",
-  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.26/rustdroid_0.7.26_amd64.deb",
-  "sha256": "b842b8fb4e68690bad4c2b58b2ff885fa1cf483864f69533c819954bcae0a01e",
-  "notes": "RustDroid 0.7.26 - START loop fixed (Setup START launches, Roblox Sober-first), updater outcome visible. Tests 123/123."
+  "version": "0.7.27",
+  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.27/rustdroid_0.7.27_amd64.deb",
+  "sha256": "371410b80e0b0a472e5a450fad66ce37b16a2ed025c6868a14cbf304093a8699",
+  "notes": "RustDroid 0.7.27 - Roblox route choice: custom APK defaults droiduin/apklayer, Sober explicit only. Tests 124/124."
 }
