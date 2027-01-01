@@ -1,1 +1,6 @@
-{"version": "0.7.17", "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.17/rustdroid_0.7.17_amd64.deb", "sha256": "030d6574ed1933f0afb8bff519ddcaedcbbeffced689ce6d5224cdfd440fe3c2", "notes": "RustDroid 0.7.17 - ARM64-only games auto-install the pinned arm64-bridge component (SHA-256 verified) then install into droiduin, with labelled apklayer/Bifrost fallback; Preview only toggle is user-controlled, default OFF, never auto-flipped."}
+{
+  "version": "0.7.18",
+  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.18/rustdroid_0.7.18_amd64.deb",
+  "sha256": "9018e99c8e916e30126881be16935b1cb57ed3950c857ccf5340b0939995ca1f",
+  "notes": "RustDroid 0.7.18 - updater result stays visible in Settings (up to date / available / plain error + Retry); rate limits named plainly. Includes ARM64 install fix."
+}
