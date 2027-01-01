@@ -1,0 +1,15 @@
+RustDroid notices
+
+Embedded glyph bitmaps (src/font_data.rs) were generated from Liberation
+Sans Regular/Bold (Helvetica-metric, SF-like; no Apple font bundled).
+Liberation fonts are licensed under the SIL Open Font License 1.1:
+permission is granted to use, study, copy, merge, embed, modify and
+redistribute, provided the copyright and licence notices are retained and
+the fonts are not sold by themselves. Provided "as is" without warranty.
+Full text: https://openfontlicense.org/
+
+External engines are separate programs, never bundled with RustDroid:
+droiduin (Apache-2.0), apklayer (AGPL-3.0), Nightcap-Android (Apache-2.0),
+Nightcap-Mac (GPL-3.0), Quadra (MIT), Sober/Cordial (unofficial Roblox
+clients, ban-risk warning). Each keeps its own licence; RustDroid only
+talks to them as separate processes.
