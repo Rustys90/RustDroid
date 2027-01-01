@@ -1,6 +1,6 @@
 {
-  "version": "0.7.23",
-  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.23/rustdroid_0.7.23_amd64.deb",
-  "sha256": "0d0f7eb3a848bbd5c51cef2ad2e3ddd731f3c71bbc06e56253dbfa0e6e1aeea1",
-  "notes": "RustDroid 0.7.23 - drag-drop install (drop game files onto window any screen, multi-drop queue, unsupported named skipped, Preview honoured). Tests 116/116."
+  "version": "0.7.24",
+  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.24/rustdroid_0.7.24_amd64.deb",
+  "sha256": "07bbb2239fc424f2acc601a1a91d6d5bed5044be99b0823a56c407a09f067e9f",
+  "notes": "RustDroid 0.7.24 - clipboard bridge for game codes/links (wl-clipboard/xclip/xsel detected, 1 MiB cap). Tests 118/118."
 }
