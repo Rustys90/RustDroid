@@ -1,6 +1,6 @@
 {
-  "version": "0.7.18",
-  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.18/rustdroid_0.7.18_amd64.deb",
-  "sha256": "9018e99c8e916e30126881be16935b1cb57ed3950c857ccf5340b0939995ca1f",
-  "notes": "RustDroid 0.7.18 - updater result stays visible in Settings (up to date / available / plain error + Retry); rate limits named plainly. Includes ARM64 install fix."
+  "version": "0.7.19",
+  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.19/rustdroid_0.7.19_amd64.deb",
+  "sha256": "7af246608e34abcfc622f3a32f2746294e0b90f41ab7a78a7433efcd09c9c507",
+  "notes": "RustDroid 0.7.19 - small-things audit fixes: List apps, Dock Install, mute state, silent controls, keymap rows, screenshot naming, persisted choices. Includes ARM64/Preview and updater visibility fixes."
 }
