@@ -1,6 +1,6 @@
 {
-  "version": "0.7.32",
-  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.32/rustdroid_0.7.32_amd64.deb",
-  "sha256": "77522674df513bcf9671d6b4a8702285f2ceac1affccc3af51d525bf9fbf68db",
-  "notes": "RustDroid 0.7.32 - rustdroid report - one share-safe bug report file. Tests 131/131."
+  "version": "0.7.33",
+  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.33/rustdroid_0.7.33_amd64.deb",
+  "sha256": "09c628d61f77cd0e189f4813212e0f2d991db70d89c73910e11a5555d2795991",
+  "notes": "RustDroid 0.7.33 - droiduin v0.5.3 pin - tight-spaced text wrap fix. Tests 131/131."
 }
