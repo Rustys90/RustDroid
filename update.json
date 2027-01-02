@@ -1,6 +1,6 @@
 {
-  "version": "0.7.39",
-  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.39/rustdroid_0.7.39_amd64.deb",
-  "sha256": "baced52943d450133e62ba8f49579c91abbb81e4b986497e2f69b9de6ca565db",
-  "notes": "RustDroid 0.7.39 - droiduin v0.5.6 pin. Tests 137/137."
+  "version": "0.7.40",
+  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.40/rustdroid_0.7.40_amd64.deb",
+  "sha256": "4828aa62943f390ecf4615e15347f99c242c13715833055ef1ecdf032b8910a9",
+  "notes": "RustDroid 0.7.40 - Quadra v0.56.0 pin/info. Tests 138/138."
 }
