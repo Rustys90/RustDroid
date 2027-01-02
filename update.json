@@ -1,6 +1,6 @@
 {
-  "version": "0.7.34",
-  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.34/rustdroid_0.7.34_amd64.deb",
-  "sha256": "ebd585f7d582ca79a6dff6071ab29277ffa4136e4b49fbb0032efc0d3003d447",
-  "notes": "RustDroid 0.7.34 - Leptron v0.1.2 pin (detect/info only). Tests 131/131."
+  "version": "0.7.35",
+  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.35/rustdroid_0.7.35_amd64.deb",
+  "sha256": "33ec155de68feccfaa7663e9ffcdb7be32a3a2b9bef9ef54829e8173bf2739ba",
+  "notes": "RustDroid 0.7.35 - droiduin v0.5.4 pin - WebView sign-in message fix. Tests 131/131."
 }
