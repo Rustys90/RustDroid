@@ -1,6 +1,6 @@
 {
-  "version": "0.7.30",
-  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.30/rustdroid_0.7.30_amd64.deb",
-  "sha256": "a8df984298068f2296400949d2548bc263d2406e2bf90ac19065f3b33cb03086",
-  "notes": "RustDroid 0.7.30 - START load-then-close fix. Tests 128/128."
+  "version": "0.7.31",
+  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.31/rustdroid_0.7.31_amd64.deb",
+  "sha256": "4fa5f1fc1c017f91289f4bc1413b5affb88cff744209495b9d5c81169a43d8b9",
+  "notes": "RustDroid 0.7.31 - rustdroid logs - see why a game closed, share-safe. Tests 129/129."
 }
