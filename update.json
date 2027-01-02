@@ -1,6 +1,6 @@
 {
-  "version": "0.7.48",
-  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.48/rustdroid_0.7.48_amd64.deb",
-  "sha256": "dad1047467d9d450b882d2692ba190433933e002a7972ffc9c0b59c708a8b2ad",
-  "notes": "RustDroid 0.7.48 - fast downloader. Tests 148/148."
+  "version": "0.7.49",
+  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.49/rustdroid_0.7.49_amd64.deb",
+  "sha256": "f7f828375e695aebb8acc7ba125f8c345ef481928780b219f5a8e38139e3a18b",
+  "notes": "RustDroid 0.7.49 - Q50-Q59 suggestions batch. Tests 154/154."
 }
