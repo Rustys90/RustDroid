@@ -1,6 +1,6 @@
 {
-  "version": "0.7.45",
-  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.45/rustdroid_0.7.45_amd64.deb",
-  "sha256": "206233162b78c44303204a4347161be83c70ca234672815ab6699d2b08c4280b",
-  "notes": "RustDroid 0.7.45 - genre keymap presets FPS/MOBA/Racing/Platformer. Tests 141/141."
+  "version": "0.7.46",
+  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.46/rustdroid_0.7.46_amd64.deb",
+  "sha256": "ccf6ce0433fdb7d680595303b16b405ac492131272686e20ee9e4602b875ba34",
+  "notes": "RustDroid 0.7.46 - shader cache pre-warm. Tests 143/143."
 }
