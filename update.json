@@ -1,6 +1,6 @@
 {
-  "version": "0.7.41",
-  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.41/rustdroid_0.7.41_amd64.deb",
-  "sha256": "90410be838e86e8ca156bdc89f3b2e338083c5cfbe25b65431a23d0b8f5cbda4",
-  "notes": "RustDroid 0.7.41 - bareapk detect/info. Tests 139/139."
+  "version": "0.7.42",
+  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.42/rustdroid_0.7.42_amd64.deb",
+  "sha256": "3e2e623f5a49229bbe566a53c1e6bc450d3089ef870dbeb6d4a74195f7cfeabc",
+  "notes": "RustDroid 0.7.42 - Lepton v0.5.2 pin (detect/info). Tests 139/139."
 }
