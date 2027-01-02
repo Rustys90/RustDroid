@@ -1,6 +1,6 @@
 {
-  "version": "0.7.47",
-  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.47/rustdroid_0.7.47_amd64.deb",
-  "sha256": "6fb9d04a2757681b8b6d2a00ab1ecf99b4d480d627c1bab75b2bcad953239ad2",
-  "notes": "RustDroid 0.7.47 - ping fixer, honest local causes. Tests 145/145."
+  "version": "0.7.48",
+  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.48/rustdroid_0.7.48_amd64.deb",
+  "sha256": "dad1047467d9d450b882d2692ba190433933e002a7972ffc9c0b59c708a8b2ad",
+  "notes": "RustDroid 0.7.48 - fast downloader. Tests 148/148."
 }
