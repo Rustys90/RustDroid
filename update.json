@@ -1,6 +1,6 @@
 {
-  "version": "0.7.33",
-  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.33/rustdroid_0.7.33_amd64.deb",
-  "sha256": "09c628d61f77cd0e189f4813212e0f2d991db70d89c73910e11a5555d2795991",
-  "notes": "RustDroid 0.7.33 - droiduin v0.5.3 pin - tight-spaced text wrap fix. Tests 131/131."
+  "version": "0.7.34",
+  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.34/rustdroid_0.7.34_amd64.deb",
+  "sha256": "ebd585f7d582ca79a6dff6071ab29277ffa4136e4b49fbb0032efc0d3003d447",
+  "notes": "RustDroid 0.7.34 - Leptron v0.1.2 pin (detect/info only). Tests 131/131."
 }
