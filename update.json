@@ -1,6 +1,6 @@
 {
-  "version": "0.7.37",
-  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.37/rustdroid_0.7.37_amd64.deb",
-  "sha256": "97e4ed0a9f73a2e9bd80533b7e261ee416080e036236c0339c390173e5b7b5b0",
-  "notes": "RustDroid 0.7.37 - RustEmulator explicit experimental engine. Tests 136/136."
+  "version": "0.7.38",
+  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.38/rustdroid_0.7.38_amd64.deb",
+  "sha256": "c3ee67859169a8ae4f14440b7a0f2730a06f10dd2ab10767ce406a31a36726b3",
+  "notes": "RustDroid 0.7.38 - Cordial v0.37.9 pin/info. Tests 137/137."
 }
