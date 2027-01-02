@@ -1,6 +1,6 @@
 {
-  "version": "0.7.38",
-  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.38/rustdroid_0.7.38_amd64.deb",
-  "sha256": "c3ee67859169a8ae4f14440b7a0f2730a06f10dd2ab10767ce406a31a36726b3",
-  "notes": "RustDroid 0.7.38 - Cordial v0.37.9 pin/info. Tests 137/137."
+  "version": "0.7.39",
+  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.39/rustdroid_0.7.39_amd64.deb",
+  "sha256": "baced52943d450133e62ba8f49579c91abbb81e4b986497e2f69b9de6ca565db",
+  "notes": "RustDroid 0.7.39 - droiduin v0.5.6 pin. Tests 137/137."
 }
