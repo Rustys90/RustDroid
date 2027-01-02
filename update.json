@@ -1,6 +1,6 @@
 {
-  "version": "0.7.42",
-  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.42/rustdroid_0.7.42_amd64.deb",
-  "sha256": "3e2e623f5a49229bbe566a53c1e6bc450d3089ef870dbeb6d4a74195f7cfeabc",
-  "notes": "RustDroid 0.7.42 - Lepton v0.5.2 pin (detect/info). Tests 139/139."
+  "version": "0.7.43",
+  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.43/rustdroid_0.7.43_amd64.deb",
+  "sha256": "1922a5210f3dd2365f2298d6d544c9e9d4ebbe7b1e5f02fa643132ef27b86fe4",
+  "notes": "RustDroid 0.7.43 - Cordial v0.37.10 pin (detect/info). Tests 139/139."
 }
