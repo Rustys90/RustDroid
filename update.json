@@ -1,6 +1,6 @@
 {
-  "version": "0.7.46",
-  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.46/rustdroid_0.7.46_amd64.deb",
-  "sha256": "ccf6ce0433fdb7d680595303b16b405ac492131272686e20ee9e4602b875ba34",
-  "notes": "RustDroid 0.7.46 - shader cache pre-warm. Tests 143/143."
+  "version": "0.7.47",
+  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.47/rustdroid_0.7.47_amd64.deb",
+  "sha256": "6fb9d04a2757681b8b6d2a00ab1ecf99b4d480d627c1bab75b2bcad953239ad2",
+  "notes": "RustDroid 0.7.47 - ping fixer, honest local causes. Tests 145/145."
 }
