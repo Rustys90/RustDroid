@@ -1,6 +1,6 @@
 {
-  "version": "0.7.43",
-  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.43/rustdroid_0.7.43_amd64.deb",
-  "sha256": "1922a5210f3dd2365f2298d6d544c9e9d4ebbe7b1e5f02fa643132ef27b86fe4",
-  "notes": "RustDroid 0.7.43 - Cordial v0.37.10 pin (detect/info). Tests 139/139."
+  "version": "0.7.44",
+  "deb_url": "https://github.com/Rustys90/RustDroid/releases/download/v0.7.44/rustdroid_0.7.44_amd64.deb",
+  "sha256": "b73f100fd7bbb8d865892f58ee65c78fc7928aa3ca66cbee24202b90872a15ab",
+  "notes": "RustDroid 0.7.44 - Roblox-on-droiduin proven-login label + Hyperion warning. Tests 140/140."
 }
